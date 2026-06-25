@@ -17,10 +17,19 @@ class LLMConfig:
     llm_model: str
     llm_temperature: float
 
+def _get_float_env(name: str, default: float) -> float:
+    value = os.getenv(name)
+    if value is None or value.strip() == "":
+        return default
+    try:
+        return float(value)
+    except ValueError:
+        return default
+
 lm_config = LLMConfig(
     base_url=os.getenv("OPENAI_BASE_URL"),
     api_key=os.getenv("OPENAI_API_KEY"),
     lv_model=os.getenv("VL_MODEL"),
     llm_model=os.getenv("LLM_DEFAULT_MODEL"),
-    llm_temperature=float(os.getenv("LLM_DEFAULT_TEMPERATURE"))
+    llm_temperature=_get_float_env("LLM_DEFAULT_TEMPERATURE", 0.1)
 )

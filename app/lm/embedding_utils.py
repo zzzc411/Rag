@@ -1,9 +1,24 @@
 from pymilvus.model.hybrid import BGEM3EmbeddingFunction
+from pathlib import Path
 from app.core.logger import logger
 from app.conf.embedding_config import embedding_config
 
 # 模型单例对象，避免重复初始化
 _bge_m3_ef = None
+
+def _resolve_bge_m3_model_name() -> str:
+    configured_path = (embedding_config.bge_m3_path or "").strip()
+    configured_model = (embedding_config.bge_m3 or "").strip()
+
+    if configured_path:
+        if Path(configured_path).exists():
+            return configured_path
+        logger.warning(
+            f"BGE_M3_PATH does not exist: {configured_path}. "
+            f"Falling back to {configured_model or 'BAAI/bge-m3'}."
+        )
+
+    return configured_model or "BAAI/bge-m3"
 
 def get_bge_m3_ef():
     """
@@ -18,7 +33,7 @@ def get_bge_m3_ef():
 
     # 从环境变量加载配置，无配置则使用默认值
     # 本地有可以使用本地地址！ 没有使用 "BAAI/bge-m3" 会自动下载！ 如果云端部署也可以使用url地址！
-    model_name = embedding_config.bge_m3_path or "BAAI/bge-m3"
+    model_name = _resolve_bge_m3_model_name()
     device = embedding_config.bge_device or "cpu"
     use_fp16 = embedding_config.bge_fp16 or False
 

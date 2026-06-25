@@ -26,6 +26,7 @@ env/
 # Runtime output
 logs/
 output/
+ragdata/
 *.log
 
 # Local editor and OS files

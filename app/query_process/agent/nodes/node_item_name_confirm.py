@@ -210,6 +210,11 @@ def step_5_align_item_names(query_results: List[Dict]) -> Dict:
 
         # 规则 C: 无高置信度，取中置信度候选
         if len(mid) > 0:
+            if len(mid) == 1:
+                confirmed_name = mid[0].get("item_name")
+                confirmed_item_names.append(confirmed_name)
+                logger.info(f"Step 5: 规则C单候选命中 -> 确认: {confirmed_name}")
+                continue
             current_options = [m.get("item_name") for m in mid[:5]]
             options.extend(current_options)
             logger.info(f"Step 5: 规则C命中 (Mid Confidence) -> 添加候选: {current_options}")
